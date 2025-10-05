@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwitantie Influencer – Capri (standalone v2)</title>
+  <style>
+    :root { --ink:#111; --muted:#666; --bg:#fff; --border:#e5e5e5; }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial}
+    header{padding:16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:5}
+    h1{font-size:18px;margin:0}
+    main{padding:16px;max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:16px}
+    form{display:grid;gap:12px;background:#fafafa;border:1px solid var(--border);border-radius:14px;padding:14px}
+    .grid{display:grid;gap:10px}
+    .grid.two{grid-template-columns:1fr 1fr}
+    label{font-size:13px;color:var(--muted)}
+    input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:16px;background:#fff}
+    button{appearance:none;border:0;border-radius:12px;padding:14px 16px;font-weight:700;cursor:pointer}
+    .primary{background:#111;color:#fff;width:100%}
+    .ghost{background:#fff;border:1px solid #111;color:#111}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .doc{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px}
+    .doc h2{margin:0 0 8px 0;font-size:18px}
+    .row{display:flex;gap:16px;flex-wrap:wrap}
+    .col{flex:1;min-width:260px}
+    .kv{display:grid;grid-template-columns:180px 1fr;gap:6px 10px}
+    .hr{height:1px;background:var(--border);margin:14px 0}
+    .muted{color:var(--muted)}
+    .signatureBox{border:1px dashed #bbb;border-radius:12px;position:relative;overflow:hidden;background:#fff}
+    .signatureBox canvas{width:100%;height:150px;touch-action:none;display:block}
+    .sigActions{display:flex;gap:8px;margin-top:8px}
+    .brand{font-weight:800;letter-spacing:.2px}
+    .notice{background:#f6f6f6;border:1px solid var(--border);border-radius:12px;padding:10px;font-size:14px}
+    @media (max-width:640px){
+      .grid.two{grid-template-columns:1fr}
+      .kv{grid-template-columns:1fr}
+    }
+    @media print{
+      header, form, .actions, .sigActions{display:none !important}
+      .doc{border:none;padding:0}
+      body{background:#fff}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kwitantie Influencer – Capri Amsterdam</h1>
+  </header>
+  <main>
+    <form id="f" novalidate>
+      <div class="grid two">
+        <div>
+          <label>Influencer naam</label>
+          <input name="influencerNaam" required>
+        </div>
+        <div>
+          <label>IBAN</label>
+          <input name="iban" required>
+        </div>
+      </div>
+      <div>
+        <label>Adres influencer</label>
+        <input name="adres" required>
+      </div>
+
+      <div class="grid two">
+        <div>
+          <label>Affiliatecode</label>
+          <input name="code" required>
+        </div>
+        <div>
+          <label>Kwitantie datum</label>
+          <input type="date" name="datum" required>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div>
+          <label>Periode – van</label>
+          <input type="date" name="van" required>
+        </div>
+        <div>
+          <label>Periode – tot en met</label>
+          <input type="date" name="tm" required>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div>
+          <label>Uitbetaald bedrag (in euro, bijv. 150,00)</label>
+          <input name="bedrag" required>
+        </div>
+        <div>
+          <label>Bedrag in woorden (bijv. honderdvijftig)</label>
+          <input name="bedragWoorden" required>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div>
+          <label>Kwitantienummer</label>
+          <input name="kwNummer" placeholder="bijv. KW-2025-001" required>
+        </div>
+        <div>
+          <label>Handtekening influencer</label>
+          <div class="signatureBox">
+            <canvas id="sigPad"></canvas>
+          </div>
+          <div class="sigActions">
+            <button type="button" class="ghost" id="sigClear">Wis handtekening</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="ghost" id="prefill">Vul testdata</button>
+        <button type="submit" class="primary">Genereer PDF</button>
+      </div>
+    </form>
+
+    <div class="doc" id="doc">
+      <h2>KWITANTIE – <span id="v_kwNummer">KW-YYYY-XXX</span></h2>
+      <div class="kv">
+        <div>Datum</div><div id="v_datum"></div>
+      </div>
+      <div class="hr"></div>
+
+      <div class="row">
+        <div class="col">
+          <div class="brand">Betaler</div>
+          <div>Capri Amsterdam (ScaleUp Ecom)</div>
+          <div>Rosmolen 176, 2986EM Ridderkerk</div>
+          <div>KVK 96700807  ·  BTW NL867722381B01</div>
+        </div>
+        <div class="col">
+          <div class="brand">Ontvanger influencer</div>
+          <div><span id="v_influencerNaam"></span></div>
+          <div><span id="v_adres"></span></div>
+          <div>IBAN <span id="v_iban"></span></div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+      <div class="brand">Omschrijving van de betaling</div>
+      <p id="v_omschrijving" class="muted"></p>
+      <div class="notice">
+        Uitbetaling vindt plaats <strong>binnen 5 werkdagen</strong> vanaf het moment van opmaken en sturen van deze kwitantie.
+      </div>
+
+      <div class="hr"></div>
+      <div class="brand">Uitbetaald bedrag</div>
+      <p><strong>€ <span id="v_bedrag"></span></strong><br>
+      <span class="muted">(in woorden: <span id="v_bedragWoorden"></span> euro)</span></p>
+
+      <div class="hr"></div>
+      <div class="brand">BTW</div>
+      <p class="muted">De ontvanger is geen ondernemer voor de btw. De vergoeding is een brutobedrag inclusief btw en bevat eventuele belastingverplichtingen van de ontvanger. Capri Amsterdam kan deze btw niet als voorbelasting aftrekken.</p>
+
+      <div class="hr"></div>
+      <div class="brand">Handtekeningen</div>
+      <p class="muted">Handtekening ontvanger:</p>
+      <div id="sigImageWrap" class="signatureBox" style="height:auto;min-height:72px;display:flex;align-items:center;justify-content:center;">
+        <img id="sigImage" alt="Handtekening influencer" style="max-width:100%;height:auto;display:none;"/>
+      </div>
+      <div class="muted" style="margin-top:6px;">Naam: <span id="v_influencerNaam2"></span></div>
+
+      <div style="height:14px;"></div>
+
+      <p class="muted">Handtekening Capri Amsterdam:</p>
+      <div class="signatureBox" style="height:72px;"></div>
+      <div class="muted" style="margin-top:6px;">Naam:</div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="printBtn">Download/Print PDF</button>
+    </div>
+
+  </main>
+
+  <script>
+    const f = document.getElementById('f');
+    const $ = id => document.getElementById(id);
+
+    // Default today's date
+    const todayIso = new Date().toISOString().slice(0,10);
+    f.elements.namedItem('datum').value = todayIso;
+
+    // Signature pad (vanilla)
+    const canvas = document.getElementById('sigPad');
+    const ctx = canvas.getContext('2d');
+    let drawing = false, last = null;
+
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const displayWidth = canvas.clientWidth || 300;
+      const displayHeight = 150;
+      canvas.width = displayWidth * ratio;
+      canvas.height = displayHeight * ratio;
+      canvas.style.height = displayHeight + 'px';
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#111';
+      ctx.fillStyle = '#fff';
+      ctx.clearRect(0, 0, displayWidth, displayHeight);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getPos(e) {
+      if (e.touches && e.touches.length) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+      } else {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      last = getPos(e);
+    }
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      last = pos;
+    }
+    function endDraw(e) {
+      drawing = false;
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('touchstart', startDraw, {passive:false});
+    canvas.addEventListener('touchmove', moveDraw, {passive:false});
+    canvas.addEventListener('touchend', endDraw);
+
+    document.getElementById('sigClear').addEventListener('click', () => {
+      resizeCanvas();
+      $('sigImage').style.display = 'none';
+    });
+
+    const formatDate = (v) => {
+      if(!v) return '';
+      try {
+        const d = new Date(v);
+        return d.toLocaleDateString('nl-NL', { day:'2-digit', month:'long', year:'numeric' });
+      } catch(e){ return v; }
+    };
+
+    function fillDoc(data) {
+      $('v_kwNummer').textContent = data.kwNummer;
+      $('v_datum').textContent = formatDate(data.datum);
+      $('v_influencerNaam').textContent = data.influencerNaam;
+      $('v_influencerNaam2').textContent = data.influencerNaam;
+      $('v_adres').textContent = data.adres;
+      $('v_iban').textContent = data.iban;
+      $('v_bedrag').textContent = data.bedrag;
+      $('v_bedragWoorden').textContent = data.bedragWoorden;
+      $('v_omschrijving').textContent =
+        `Uitbetaling van commissie op basis van affiliatecode ${data.code} voor bestellingen geplaatst in de periode van ${formatDate(data.van)} tot en met ${formatDate(data.tm)}. De commissie bedraagt 8 procent inclusief btw, berekend over de orderomzet exclusief btw en verzendkosten, na kortingen en onder aftrek van retouren en annuleringen. Het uiteindelijke uit te betalen bedrag is vastgesteld door Capri Amsterdam op basis van de geregistreerde resultaten in het affiliateprogramma van Capri Amsterdam. De uitbetaling vindt plaats binnen 5 werkdagen vanaf het moment van opmaken en sturen van deze kwitantie, per bankoverschrijving naar het hierboven vermelde IBAN.`;
+
+      // Zet handtekeningafbeelding vanuit canvas
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const img = $('sigImage');
+        img.src = dataUrl;
+        img.style.display = 'block';
+      } catch(e){ console.log(e); }
+    }
+
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(f).entries());
+      fillDoc(data);
+      document.getElementById('doc').scrollIntoView({behavior:'smooth'});
+      setTimeout(() => window.print(), 300);
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('prefill').addEventListener('click', () => {
+      const demo = {
+        influencerNaam: 'Lucinde Example',
+        iban: 'NL00BANK0123456789',
+        adres: 'Voorbeeldstraat 1, 1234 AB Amsterdam',
+        code: 'LUCINDE8',
+        datum: new Date().toISOString().slice(0,10),
+        van: new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString().slice(0,10),
+        tm: new Date().toISOString().slice(0,10),
+        bedrag: '150,00',
+        bedragWoorden: 'honderdvijftig',
+        kwNummer: 'KW-2025-001'
+      };
+      for (const [k,v] of Object.entries(demo)) {
+        const el = f.elements.namedItem(k);
+        if (el) el.value = v;
+      }
+      fillDoc(demo);
+    });
+  </script>
+</body>
+</html>
